@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { NewTodo } from "../App";
+import type { NewTodo } from "../services/todoApi";
 
 interface TodoFormProps {
   // A function that receives NewTodo and returns no value

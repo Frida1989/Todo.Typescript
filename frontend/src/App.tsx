@@ -1,37 +1,17 @@
 import { useState, useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
 import "./App.css";
-
 import TodoForm from "./components/TodoForm";
 import ErrorPage from "./pages/ErrorPage";
 import Home from "./pages/Home";
-import { fetchTodos } from "./services/todoApi";
-
-export interface Todo {
-  todoId: number;
-  title: string;
-  description: string;
-  completed: boolean;
-}
-
-// Data from the Add Todo form
-export interface NewTodo {
-  title: string;
-  description: string;
-}
-
-// Fields that can be updated
-export interface TodoUpdates {
-  title?: string;
-  description?: string;
-  completed?: boolean;
-}
-
-// Information needed to edit a Todo
-export interface EditTodoInput {
-  todoId: number;
-  updatedData: TodoUpdates;
-}
+// Import API functions
+import {
+  fetchTodos,
+  createTodo,
+  deleteTodoApi,
+  updateTodoApi,
+} from "./services/todoApi";
+import type { Todo, NewTodo } from "./services/todoApi";
 
 function App() {
   const [todos, setTodos] = useState<Todo[]>([]);
@@ -54,49 +34,65 @@ function App() {
     getAllTodos();
   }, []);
 
-  function addTodo({ title, description }: NewTodo) {
-    const newTodo: Todo = {
-      todoId: Date.now(),
-      title,
-      description,
-      completed: false,
-    };
-
-    setTodos([...todos, newTodo]);
+  async function addTodo(data: NewTodo) {
+    try {
+      const newTodo = await createTodo(data);
+      setTodos([...todos, newTodo]);
+    } catch (error) {
+      console.error("Could not add Todo:", error);
+      setError("Could not add Todo.");
+    }
   }
+  async function deleteTodo(todoId: number) {
+    try {
+      await deleteTodoApi(todoId);
 
-  function deleteTodo(todoId: number) {
-    const newTodos = todos.filter((todo) => todo.todoId !== todoId);
-
-    setTodos(newTodos);
+      const newTodos = todos.filter((todo) => todo.todoId !== todoId);
+      setTodos(newTodos);
+    } catch (error) {
+      console.error("Could not delete Todo:", error);
+      setError("Could not delete Todo.");
+    }
   }
+  // async function editTodo({ todoId, updatedData }: EditTodoInput) {
+  //   try {
+  //     const updatedTodo = await updateTodoApi(todoId, updatedData);
 
-  // function editTodo({ todoId, updatedData }: EditTodoInput) {
-  //   const updatedTodos = todos.map((todo) => {
-  //     if (todo.todoId === todoId) {
-  //       return {
-  //         ...todo,
-  //         ...updatedData,
-  //       };
-  //     }
-  //     return todo;
-  //   });
-
-  //   setTodos(updatedTodos);
+  //     setTodos(
+  //       todos.map((todo) => (todo.todoId === todoId ? updatedTodo : todo)),
+  //     );
+  //   } catch (error) {
+  //     console.error("Could not edit Todo:", error);
+  //   }
   // }
+  async function completeTodo(todoId: number) {
+    const todo = todos.find((todo) => todo.todoId === todoId);
 
-  function completeTodo(todoId: number) {
-    const newTodos = todos.map((todo) => {
-      if (todo.todoId === todoId) {
-        return {
-          ...todo,
-          completed: !todo.completed,
-        };
-      }
-      return todo;
-    });
+    if (!todo) return;
 
-    setTodos(newTodos);
+    try {
+      const updatedCompleted = !todo.completed;
+
+      await updateTodoApi(todoId, {
+        completed: updatedCompleted,
+      });
+
+      const updatedTodos = todos.map((item) => {
+        if (item.todoId === todoId) {
+          return {
+            ...item,
+            completed: updatedCompleted,
+          };
+        }
+
+        return item;
+      });
+
+      setTodos(updatedTodos);
+    } catch (error) {
+      console.error("Could not update Todo:", error);
+      setError("Could not update Todo.");
+    }
   }
 
   if (loading) {

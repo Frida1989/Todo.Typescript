@@ -1,15 +1,139 @@
 const express = require("express");
 const cors = require("cors");
-
+const connectDatabase = require("./db");
 const app = express();
 
 app.use(cors());
 app.use(express.json());
 
-app.get("/api/test", (req, res) => {
-  res.json({ message: "Backend works!" });
-});
+async function startServer() {
+  try {
+    const db = await connectDatabase();
+    app.get("/", (req, res) => {
+      res.send("Todo Backend is running!");
+    });
+    app.get("/api/todos", async (req, res) => {
+      try {
+        const todos = await db.all("SELECT * FROM todo");
+        res.json(todos);
+      } catch (error) {
+        console.log(`Something went wrong: ${error}`);
+        res.status(error.status || 500).json({ message: error.message });
+      }
+    });
 
-app.listen(3000, () => {
-  console.log("Server running on http://localhost:3000");
-});
+    app.get("/api/todos/:id", async (req, res) => {
+      const { id } = req.params;
+      try {
+        const todos = await db.get("SELECT * FROM todo WHERE todoId = ?", id);
+        res.json(todos);
+      } catch (error) {
+        console.log(`Something went wrong: ${error}`);
+        res.status(error.status || 500).json({ message: error.message });
+      }
+    });
+
+    app.post("/api/todos", async (req, res) => {
+      try {
+        // 1. Get data from the frontend
+        const { title, description } = req.body;
+
+        // 2. Validate the input
+        if (!title?.trim() || !description?.trim()) {
+          return res.status(400).json({
+            error: "Please fill in all required fields",
+          });
+        }
+
+        // 3. Save the new Todo in SQLite
+        const result = await db.run(
+          "INSERT INTO todo (title, description) VALUES (?, ?)",
+          [title, description],
+        );
+
+        // 4. Send the created Todo back to the frontend
+        res.status(201).json({
+          todoId: result.lastID,
+          title,
+          description,
+          completed: false,
+        });
+      } catch (error) {
+        console.error("Could not create Todo:", error);
+
+        res.status(500).json({
+          error: "Could not create Todo",
+        });
+      }
+    });
+
+    app.put("/api/todos/:id", async (req, res) => {
+      try {
+        const { id } = req.params;
+        const { title, description, completed } = req.body;
+        const todo = await db.get("SELECT * FROM todo WHERE todoId = ?", [id]);
+
+        if (!todo) {
+          return res.status(404).json({
+            error: "Todo not found",
+          });
+        }
+
+        // Use old values if frontend didn't send new ones
+        const newTitle = title ?? todo.title;
+        const newDescription = description ?? todo.description;
+        const newCompleted = completed ?? Boolean(todo.completed);
+
+        // Update Todo in SQLite
+        await db.run(
+          `UPDATE todo
+       SET title = ?, description = ?, completed = ?
+       WHERE todoId = ?`,
+          [newTitle, newDescription, newCompleted ? 1 : 0, id],
+        );
+
+        // Send updated Todo to frontend
+        res.json({
+          todoId: Number(id),
+          title: newTitle,
+          description: newDescription,
+          completed: Boolean(newCompleted),
+        });
+      } catch (error) {
+        console.error("Could not update Todo:", error);
+
+        res.status(500).json({
+          error: "Could not update Todo",
+        });
+      }
+    });
+
+    app.delete("/api/todos/:id", async (req, res) => {
+      try {
+        const result = await db.run("DELETE FROM todo WHERE todoId = ?", [
+          req.params.id,
+        ]);
+
+        if (result.changes === 0) {
+          return res.status(404).json({
+            error: "Todo not found",
+          });
+        }
+
+        res.json({ message: "Todo deleted" });
+      } catch (error) {
+        res.status(500).json({
+          error: "Could not delete todo",
+        });
+      }
+    });
+
+    app.listen(3000, () => {
+      console.log("Server running on http://localhost:3000");
+    });
+  } catch (err) {
+    console.error("Database connection failed:", err.message);
+  }
+}
+
+startServer();

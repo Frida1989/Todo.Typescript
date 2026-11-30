@@ -1,4 +1,4 @@
-import type { Todo } from "../App";
+import type { Todo } from "../services/todoApi";
 
 interface TodoItemProps {
   // One Todo object, not an array
