@@ -11,7 +11,6 @@ function TodoForm({ addTodo }: TodoFormProps) {
   const [description, setDescription] = useState<string>("");
 
   const handleAdd = () => {
-    // Do nothing if the title is empty
     if (!title.trim()) return;
 
     // Send title and description to App
