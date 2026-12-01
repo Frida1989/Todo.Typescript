@@ -45,28 +45,25 @@ async function startServer() {
         const { title, description } = req.body;
 
         // 2. Validate the input
-        if (
-          typeof title !== "string" ||
-          typeof description !== "string" ||
-          !title.trim() ||
-          !description.trim()
-        ) {
+        if (typeof title !== "string" || !title.trim()) {
           return res.status(400).json({
-            error: "Please enter a valid title and description",
+            error: "Please enter a todo title.",
           });
         }
 
         // 3. Save the new Todo in SQLite
+        const newDescription =
+          typeof description === "string" ? description.trim() : "";
         const result = await db.run(
           "INSERT INTO todo (title, description) VALUES (?, ?)",
-          [title, description],
+          [title.trim(), newDescription],
         );
 
         // 4. Send the created Todo back to the frontend
         res.status(201).json({
           todoId: result.lastID,
-          title,
-          description,
+          title: title.trim(),
+          description: newDescription,
           completed: false,
         });
       } catch (error) {

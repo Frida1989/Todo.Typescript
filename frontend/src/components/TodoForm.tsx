@@ -11,15 +11,19 @@ function TodoForm({ addTodo }: TodoFormProps) {
   const [description, setDescription] = useState<string>("");
 
   const handleAdd = () => {
-    if (!title.trim()) return;
+    // Check if title is empty
+    if (!title.trim()) {
+      alert("Please enter a todo title.");
+      return;
+    }
 
-    // Send title and description to App
+    // Send data to App
     addTodo({
-      title,
-      description,
+      title: title.trim(),
+      description: description.trim(),
     });
 
-    // Clear both inputs after adding
+    // Clear inputs
     setTitle("");
     setDescription("");
   };

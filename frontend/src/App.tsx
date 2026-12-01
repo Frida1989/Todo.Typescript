@@ -53,17 +53,6 @@ function App() {
       setError("Could not delete Todo.");
     }
   }
-  // async function editTodo({ todoId, updatedData }: EditTodoInput) {
-  //   try {
-  //     const updatedTodo = await updateTodoApi(todoId, updatedData);
-
-  //     setTodos(
-  //       todos.map((todo) => (todo.todoId === todoId ? updatedTodo : todo)),
-  //     );
-  //   } catch (error) {
-  //     console.error("Could not edit Todo:", error);
-  //   }
-  // }
   async function completeTodo(todoId: number) {
     const todo = todos.find((todo) => todo.todoId === todoId);
 
@@ -98,25 +87,24 @@ function App() {
     return <p>Loading todos...</p>;
   }
 
-  if (error) {
-    return <p role="alert">{error}</p>;
-  }
-
   return (
-    <Routes>
-      <Route
-        path="/"
-        element={
-          <Home
-            todos={todos}
-            addTodos={addTodo}
-            deleteTodo={deleteTodo}
-            completeTodo={completeTodo}
-          />
-        }
-      />
-      <Route path="*" element={<ErrorPage />} />
-    </Routes>
+    <>
+      {error && <p role="alert">{error}</p>}
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <Home
+              todos={todos}
+              addTodos={addTodo}
+              deleteTodo={deleteTodo}
+              completeTodo={completeTodo}
+            />
+          }
+        />
+        <Route path="*" element={<ErrorPage />} />
+      </Routes>
+    </>
   );
 }
 
