@@ -15,10 +15,16 @@ async function startServer() {
     app.get("/api/todos", async (req, res) => {
       try {
         const todos = await db.all("SELECT * FROM todo");
-        res.json(todos);
+
+        const formattedTodos = todos.map((todo) => ({
+          ...todo,
+          completed: Boolean(todo.completed),
+        }));
+
+        res.json(formattedTodos);
       } catch (error) {
-        console.log(`Something went wrong: ${error}`);
-        res.status(error.status || 500).json({ message: error.message });
+        console.error(error);
+        res.status(500).json({ error: "Could not load todos" });
       }
     });
 
@@ -39,9 +45,14 @@ async function startServer() {
         const { title, description } = req.body;
 
         // 2. Validate the input
-        if (!title?.trim() || !description?.trim()) {
+        if (
+          typeof title !== "string" ||
+          typeof description !== "string" ||
+          !title.trim() ||
+          !description.trim()
+        ) {
           return res.status(400).json({
-            error: "Please fill in all required fields",
+            error: "Please enter a valid title and description",
           });
         }
 

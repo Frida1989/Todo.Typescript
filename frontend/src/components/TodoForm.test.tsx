@@ -19,8 +19,10 @@ test("adds a new todo", () => {
   );
 
   // 3. Find the inputs
-  const titleInput = screen.getByPlaceholderText("Title");
-  const descriptionInput = screen.getByPlaceholderText("Description");
+  const titleInput = screen.getByPlaceholderText("Your new todo...");
+  const descriptionInput = screen.getByPlaceholderText(
+    "What do you want to do",
+  );
 
   // 4. Enter information
   fireEvent.change(titleInput, {

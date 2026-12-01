@@ -1,6 +1,6 @@
 import TodoItem from "../components/TodoItem";
+import TodoForm from "../components/TodoForm";
 import type { Todo, NewTodo } from "../services/todoApi";
-import { Link } from "react-router-dom";
 
 interface TodosProps {
   todos: Todo[];
@@ -9,27 +9,29 @@ interface TodosProps {
   completeTodo: (todoId: number) => void;
 }
 
-function Home({ todos, deleteTodo, completeTodo }: TodosProps) {
+function Home({ todos, addTodos, deleteTodo, completeTodo }: TodosProps) {
   return (
-    <div>
-      <h1>My Todo App</h1>
-      <Link to="/todos/new">
-        <button>Add New Todo</button>
-      </Link>
+    <main className="todo-page">
+      <h1>My Todo List</h1>
+      <p className="subtitle">Organize your day, one task at a time.</p>
+      <TodoForm addTodo={addTodos} />
+      <h2>My Tasks</h2>
 
       {todos.length === 0 ? (
-        <p>No todos yet. Add your first Todo!</p>
+        <p className="empty-message">No todos yet. Add your first task!</p>
       ) : (
-        todos.map((todo) => (
-          <TodoItem
-            key={todo.todoId}
-            todo={todo}
-            deleteTodo={deleteTodo}
-            completeTodo={completeTodo}
-          />
-        ))
+        <ul className="todo-list">
+          {todos.map((todo) => (
+            <TodoItem
+              key={todo.todoId}
+              todo={todo}
+              deleteTodo={deleteTodo}
+              completeTodo={completeTodo}
+            />
+          ))}
+        </ul>
       )}
-    </div>
+    </main>
   );
 }
 

@@ -28,19 +28,19 @@ function TodoForm({ addTodo }: TodoFormProps) {
     <div className="todo-form">
       <input
         type="text"
-        placeholder="Title"
+        placeholder="Your new todo..."
         value={title}
         onChange={(e) => setTitle(e.target.value)}
       />
 
       <input
         type="text"
-        placeholder="Description"
+        placeholder="What do you want to do?"
         value={description}
         onChange={(e) => setDescription(e.target.value)}
       />
 
-      <button onClick={handleAdd}>Add</button>
+      <button onClick={handleAdd}>+ Add Task</button>
     </div>
   );
 }

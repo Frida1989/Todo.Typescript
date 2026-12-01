@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { Routes, Route } from "react-router-dom";
 import "./App.css";
-import TodoForm from "./components/TodoForm";
 import ErrorPage from "./pages/ErrorPage";
 import Home from "./pages/Home";
 // Import API functions
@@ -116,10 +115,7 @@ function App() {
           />
         }
       />
-
       <Route path="*" element={<ErrorPage />} />
-
-      <Route path="/todos/new" element={<TodoForm addTodo={addTodo} />} />
     </Routes>
   );
 }
