@@ -4,7 +4,7 @@ const { open } = require("sqlite");
 async function connectDatabase() {
   try {
     const database = await open({
-      filename: "./todo.db",
+      filename: process.env.DB_PATH || "./todo.db",
       driver: sqlite3.Database,
     });
 
