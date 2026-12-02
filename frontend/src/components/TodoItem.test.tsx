@@ -19,6 +19,7 @@ test("deletes the correct todo", () => {
         deletedId = id;
       }}
       completeTodo={() => {}}
+      editTodo={async () => {}}
     />,
   );
 
@@ -49,6 +50,7 @@ test("Complete the checkbox", () => {
       completeTodo={(id) => {
         completedTodoId = id;
       }}
+      editTodo={async () => {}}
     />,
   );
 

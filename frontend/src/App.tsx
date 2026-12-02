@@ -53,6 +53,18 @@ function App() {
       setError("Could not delete Todo.");
     }
   }
+
+  async function editTodo(
+    todoId: number,
+    data: { title: string; description: string },
+  ): Promise<void> {
+    const updatedTodo = await updateTodoApi(todoId, data);
+
+    setTodos((currentTodos) =>
+      currentTodos.map((todo) => (todo.todoId === todoId ? updatedTodo : todo)),
+    );
+  }
+
   async function completeTodo(todoId: number) {
     const todo = todos.find((todo) => todo.todoId === todoId);
 
@@ -99,6 +111,7 @@ function App() {
               addTodos={addTodo}
               deleteTodo={deleteTodo}
               completeTodo={completeTodo}
+              editTodo={editTodo}
             />
           }
         />
